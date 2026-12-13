@@ -30,6 +30,8 @@ Copy [the synthetic snapshot](examples/render.json). Replace every field with me
 - **policy** — maximum sample age, RAM and disk floors to preserve, inclusive swap and GPU ceilings, and time buffer. Use the same swap interval in policy calibration and collection.
 - **windows** — absolute Unix seconds, start inclusive and end exclusive. Expand recurring local times in the caller. Include all upcoming windows across the job horizon.
 
+Integer inputs and the buffered end time must fit in the nonnegative range of a signed 64-bit integer.
+
 Use only exit **0** to proceed. **1** means defer, **2** means invalid input. Treat other failures as unavailable. Recheck inside the caller's lock immediately before launch. Never run jobs based on a replay timestamp.
 
 ## Architecture and limitations
