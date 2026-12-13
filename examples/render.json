@@ -1,0 +1,8 @@
+{
+  "job": {"duration_s": 600, "memory_mib": 4096, "disk_mib": 2048, "gpu": true},
+  "host": {"sampled_at": 1700000000, "available_mib": 8192, "free_disk_mib": 32768,
+           "swap_growth_mib": 0, "gpu_busy_pct": 18, "busy": false},
+  "policy": {"max_age_s": 120, "memory_floor_mib": 2048, "disk_floor_mib": 8192,
+             "swap_limit_mib": 32, "gpu_limit_pct": 80, "buffer_s": 60},
+  "windows": [{"start": 1700000700, "end": 1700001300}]
+}
