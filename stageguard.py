@@ -12,8 +12,8 @@ def _strict(obj, keys):
 
 
 def _integer(value, minimum=0):
-    if type(value) is not int or value < minimum:
-        raise ValueError("expected an integer >= " + str(minimum))
+    if type(value) is not int or not minimum <= value <= 2**63 - 1:
+        raise ValueError("expected an integer in range " + str(minimum) + "..9223372036854775807")
     return value
 
 
@@ -34,6 +34,7 @@ def decide(data, now):
     for k in ("memory_mib", "disk_mib"):
         _integer(job[k])
     end = now + _integer(job["duration_s"], 1) + policy["buffer_s"]
+    _integer(end)
     failures = []
     age = now - _integer(host["sampled_at"])
     if age < 0 or age > policy["max_age_s"]:

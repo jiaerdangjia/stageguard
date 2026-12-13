@@ -53,3 +53,31 @@ class Gate(unittest.TestCase):
         self.data["policy"]["extra"] = 10
         with self.assertRaises(ValueError):
             self.check()
+
+
+class Cli(unittest.TestCase):
+    def invoke(self, raw):
+        import subprocess
+        import sys
+        return subprocess.run(
+            [sys.executable, "-B", str(Path(__file__).parents[1] / "stageguard.py"),
+             "-", "--now", "1700000000"], input=raw, capture_output=True, timeout=5)
+
+    def test_rejects_oversized_scalar_without_echo(self):
+        result = self.invoke(b'{"job":' + b'9' * 5000 + b'}')
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(json.loads(result.stderr)["decision"], "invalid")
+        self.assertNotIn(b'9999', result.stderr)
+
+    def test_small_invalid_document(self):
+        for raw in [b'{"job":NaN}', b'{"x":1,"x":2}', b'\xff', b' ' * 65537]:
+            result = self.invoke(raw)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(json.loads(result.stderr)["decision"], "invalid")
+
+    def test_unsigned_range(self):
+        data = json.loads((Path(__file__).parents[1] / "examples/render.json").read_bytes())
+        data["host"]["available_mib"] = 2**63
+        result = self.invoke(json.dumps(data).encode())
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(json.loads(result.stderr)["decision"], "invalid")
